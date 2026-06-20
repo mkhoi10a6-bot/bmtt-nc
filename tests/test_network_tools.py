@@ -22,21 +22,16 @@ class PacketDescriptionTests(unittest.TestCase):
 
 
 class PortScannerTests(unittest.TestCase):
-    @patch("port_scanner.socket.socket")
-    def test_open_port_is_returned(self, socket_factory):
-        sock = MagicMock()
-        sock.__enter__.return_value = sock
-        sock.connect_ex.return_value = 0
-        socket_factory.return_value = sock
+    @patch("port_scanner.send")
+    @patch("port_scanner.sr1")
+    def test_open_port_is_returned(self, sr1_mock, send_mock):
+        sr1_mock.return_value = IP() / TCP(flags="SA")
         result = port_scanner.scan_port("127.0.0.1", 80)
         self.assertEqual(result[0], 80)
+        send_mock.assert_called_once()
 
-    @patch("port_scanner.socket.socket")
-    def test_closed_port_is_ignored(self, socket_factory):
-        sock = MagicMock()
-        sock.__enter__.return_value = sock
-        sock.connect_ex.return_value = 111
-        socket_factory.return_value = sock
+    @patch("port_scanner.sr1", return_value=None)
+    def test_closed_port_is_ignored(self, _sr1_mock):
         self.assertIsNone(port_scanner.scan_port("127.0.0.1", 81))
 
 
