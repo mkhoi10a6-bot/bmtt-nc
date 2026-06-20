@@ -1,32 +1,30 @@
-"""Mã chuyển vị theo cột, hỗ trợ khóa có ký tự trùng và Unicode."""
+"""Mã chuyển vị theo cột dùng khóa số như giáo trình HUTECH."""
 
 
-def _order(key: str) -> list[int]:
-    if not key:
-        raise ValueError("Khóa không được để trống")
-    return sorted(range(len(key)), key=lambda index: (key[index], index))
+def validate_key(key: int) -> int:
+    if not isinstance(key, int) or key < 2:
+        raise ValueError("Khóa phải là số nguyên từ 2 trở lên")
+    return key
 
 
-def encrypt(plaintext: str, key: str) -> str:
-    """Ghi bản rõ theo hàng và đọc các cột theo thứ tự khóa."""
+def encrypt(plaintext: str, key: int) -> str:
+    """Ghi bản rõ theo hàng có ``key`` cột rồi đọc lần lượt từng cột."""
     if not plaintext:
         return ""
-    width = len(key)
-    order = _order(key)
-    return "".join(plaintext[column::width] for column in order)
+    width = validate_key(key)
+    return "".join(plaintext[column::width] for column in range(width))
 
 
-def decrypt(ciphertext: str, key: str) -> str:
+def decrypt(ciphertext: str, key: int) -> str:
     """Khôi phục bản rõ từ các cột không cần ký tự đệm."""
     if not ciphertext:
         return ""
-    width = len(key)
-    order = _order(key)
+    width = validate_key(key)
     full_rows, remainder = divmod(len(ciphertext), width)
     lengths = [full_rows + (1 if column < remainder else 0) for column in range(width)]
     columns = [""] * width
     cursor = 0
-    for column in order:
+    for column in range(width):
         size = lengths[column]
         columns[column] = ciphertext[cursor:cursor + size]
         cursor += size
@@ -36,4 +34,3 @@ def decrypt(ciphertext: str, key: str) -> str:
         for column in range(width)
         if row < len(columns[column])
     )
-

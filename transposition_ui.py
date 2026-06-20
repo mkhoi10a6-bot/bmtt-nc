@@ -20,7 +20,7 @@ def main() -> None:
     key_row.pack(fill="x", pady=(0, 12))
     ttk.Label(key_row, text="Khóa:").pack(side="left")
     key = ttk.Entry(key_row, font=("Arial", 11))
-    key.insert(0, "HUTECH")
+    key.insert(0, "4")
     key.pack(side="left", fill="x", expand=True, padx=(8, 0))
 
     ttk.Label(body, text="Dữ liệu đầu vào").pack(anchor="w")
@@ -37,7 +37,11 @@ def main() -> None:
 
     def run(operation) -> None:
         try:
-            value = operation(source.get("1.0", "end-1c"), key.get())
+            try:
+                numeric_key = int(key.get().strip())
+            except ValueError as exc:
+                raise ValueError("Khóa phải là một số nguyên, ví dụ: 4") from exc
+            value = operation(source.get("1.0", "end-1c"), numeric_key)
             set_text(result, value)
             status.set("Thành công")
         except ValueError as exc:
@@ -58,4 +62,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
