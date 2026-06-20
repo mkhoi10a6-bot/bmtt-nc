@@ -8,14 +8,14 @@ import transposition_cipher
 class TranspositionTests(unittest.TestCase):
     def test_round_trip_unicode_and_spaces(self):
         plaintext = "Bảo mật thông tin nâng cao — HUTECH 2026"
-        for key in ("HUTECH", "BALLOON", "KHOA"):
+        for key in (2, 4, 7):
             ciphertext = transposition_cipher.encrypt(plaintext, key)
             self.assertNotEqual(ciphertext, plaintext)
             self.assertEqual(transposition_cipher.decrypt(ciphertext, key), plaintext)
 
     def test_empty_key_rejected(self):
         with self.assertRaises(ValueError):
-            transposition_cipher.encrypt("abc", "")
+            transposition_cipher.encrypt("abc", 0)
 
 
 class EccTests(unittest.TestCase):
@@ -39,6 +39,12 @@ class EccTests(unittest.TestCase):
         package = ecc_crypto.encrypt("secret", public)
         with self.assertRaises(ValueError):
             ecc_crypto.decrypt(package, wrong_private)
+
+    def test_ecdsa_sign_and_verify(self):
+        private, public = ecc_crypto.generate_keypair()
+        signature = ecc_crypto.sign("HUTECH", private)
+        self.assertTrue(ecc_crypto.verify("HUTECH", signature, public))
+        self.assertFalse(ecc_crypto.verify("HUTECH da sua", signature, public))
 
 
 if __name__ == "__main__":

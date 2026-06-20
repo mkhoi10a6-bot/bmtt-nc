@@ -151,3 +151,38 @@ def decrypt(package_text: str, private_key: str) -> str:
         return raw.decode("utf-8")
     except UnicodeDecodeError as exc:
         raise ValueError("Dữ liệu sau giải mã không phải UTF-8 hợp lệ") from exc
+
+
+def sign(message: str, private_key: str) -> str:
+    """Tạo chữ ký ECDSA trên secp256k1 và trả về JSON chứa r, s."""
+    private = _private(private_key)
+    digest = int.from_bytes(hashlib.sha256(message.encode("utf-8")).digest(), "big")
+    while True:
+        nonce = secrets.randbelow(N - 1) + 1
+        point = multiply(nonce)
+        assert point is not None
+        r = point[0] % N
+        if r == 0:
+            continue
+        s = (pow(nonce, -1, N) * (digest + r * private)) % N
+        if s != 0:
+            return json.dumps({"curve": "secp256k1", "r": f"{r:064x}", "s": f"{s:064x}"}, separators=(",", ":"))
+
+
+def verify(message: str, signature_text: str, public_key: str) -> bool:
+    """Xác minh chữ ký ECDSA bằng khóa công khai."""
+    public = decode_point(public_key)
+    try:
+        signature = json.loads(signature_text)
+        if signature.get("curve") != "secp256k1":
+            return False
+        r = int(signature["r"], 16)
+        s = int(signature["s"], 16)
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+        return False
+    if not (1 <= r < N and 1 <= s < N):
+        return False
+    digest = int.from_bytes(hashlib.sha256(message.encode("utf-8")).digest(), "big")
+    inverse_s = pow(s, -1, N)
+    point = add(multiply((digest * inverse_s) % N), multiply((r * inverse_s) % N, public))
+    return point is not None and point[0] % N == r

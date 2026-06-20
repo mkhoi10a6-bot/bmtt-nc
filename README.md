@@ -3,9 +3,9 @@
 Chỉ gồm các câu dành cho **máy lẻ**:
 
 - Câu 02.3 / 6.6.3: Network Capture
-- Câu 02.4 / 6.6.4: Port Scanner
-- Câu 03.2: Mã hóa và giải mã Transposition
-- Câu 04.2: Mã hóa và giải mã ECC
+- Câu 02.4 / 6.6.4: Port Scanner bằng Scapy TCP SYN trên các cổng phổ biến
+- Câu 03.2: Mã hóa và giải mã Transposition với khóa số
+- Câu 04.2: Mã hóa/giải mã ECC và ký/xác minh ECDSA
 
 ## Cài đặt và chạy
 
@@ -27,8 +27,7 @@ python ecc_ui.py
 
 ## Lưu ý
 
-- Network Capture dùng Scapy. Trên macOS/Linux có thể phải chạy bằng quyền quản trị: `sudo .venv/bin/python network_capture.py`.
+- Network Capture và Port Scanner dùng Scapy. Trên Windows cần Npcap và nên mở Terminal bằng quyền Administrator.
 - Chỉ quét cổng trên máy/hệ thống bạn sở hữu hoặc đã được cho phép. Mặc định chương trình quét `127.0.0.1`.
 - Chạy kiểm thử: `python -m unittest discover -s tests -v`.
 - File `BaoCao_Lab06_MayLe.docx` là mẫu báo cáo; điền thông tin cá nhân và thay các khung ảnh bằng ảnh chụp kết quả thật.
-

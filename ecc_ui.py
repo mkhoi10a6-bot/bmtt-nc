@@ -10,7 +10,7 @@ from ui_common import configure_theme, header, set_text
 def main() -> None:
     root = tk.Tk()
     root.title("Câu 04.2 - ECC / ECIES")
-    root.geometry("980x790")
+    root.geometry("980x880")
     configure_theme(root)
     body = ttk.Frame(root, padding=22)
     body.pack(fill="both", expand=True)
@@ -48,6 +48,11 @@ def main() -> None:
     result = tk.Text(bottom, height=10, wrap="word", font=("Menlo", 9), relief="solid", borderwidth=1)
     result.pack(fill="both", expand=True, pady=(5, 8))
 
+    signature_frame = ttk.LabelFrame(body, text="Chữ ký số ECDSA (r, s)", padding=8)
+    signature_frame.pack(fill="x", pady=(0, 10))
+    signature = tk.Text(signature_frame, height=3, wrap="word", font=("Menlo", 8), relief="solid", borderwidth=1)
+    signature.pack(fill="x")
+
     actions = ttk.Frame(body)
     actions.pack(fill="x")
     status = tk.StringVar(value="Sẵn sàng")
@@ -65,9 +70,31 @@ def main() -> None:
         result.delete("1.0", "end")
         status.set("Đã chuyển kết quả lên ô đầu vào")
 
+    def sign_message() -> None:
+        try:
+            value = ecc_crypto.sign(source.get("1.0", "end-1c"), private_var.get())
+            set_text(signature, value)
+            status.set("Đã ký dữ liệu bằng khóa bí mật")
+        except ValueError as exc:
+            messagebox.showerror("Lỗi chữ ký ECC", str(exc))
+
+    def verify_signature() -> None:
+        valid = ecc_crypto.verify(
+            source.get("1.0", "end-1c"),
+            signature.get("1.0", "end-1c"),
+            public_var.get(),
+        )
+        status.set("Chữ ký hợp lệ" if valid else "Chữ ký không hợp lệ")
+        if valid:
+            messagebox.showinfo("Xác minh ECC", "Chữ ký hợp lệ")
+        else:
+            messagebox.showwarning("Xác minh ECC", "Chữ ký không hợp lệ hoặc dữ liệu đã thay đổi")
+
     ttk.Button(actions, text="Mã hóa bằng khóa công khai", style="Primary.TButton", command=lambda: perform(ecc_crypto.encrypt, public_var.get())).pack(side="left")
     ttk.Button(actions, text="Giải mã bằng khóa bí mật", command=lambda: perform(ecc_crypto.decrypt, private_var.get())).pack(side="left", padx=8)
     ttk.Button(actions, text="Đưa kết quả lên", command=swap).pack(side="left")
+    ttk.Button(actions, text="Ký", command=sign_message).pack(side="left", padx=(8, 0))
+    ttk.Button(actions, text="Xác minh", command=verify_signature).pack(side="left", padx=8)
     ttk.Label(actions, textvariable=status, style="Subtitle.TLabel").pack(side="right")
     generate()
     root.mainloop()
@@ -75,4 +102,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
